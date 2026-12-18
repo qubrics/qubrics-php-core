@@ -35,15 +35,20 @@ final class Auth
     {
         $isMailboxKey = str_starts_with($apiKey, 'smx_mbx_');
         $isAgentToken = str_starts_with($apiKey, 'smx_agent_');
+        $isIntegrationKey = str_starts_with($apiKey, 'smx_int_');
+        $isTeamKey = str_starts_with($apiKey, 'smx_root_') || $isIntegrationKey;
         $actual = $isMailboxKey || $isAgentToken
             ? ApiKeySurface::Mailbox
-            : (str_starts_with($apiKey, 'smx_root_') ? ApiKeySurface::Root : null);
+            : ($isTeamKey ? ApiKeySurface::Root : null);
 
         if ($actual === null) {
-            throw new InvalidArgumentException('Qubrics API keys must start with smx_root_, smx_mbx_, or smx_agent_');
+            throw new InvalidArgumentException(
+                'Qubrics API keys must start with smx_root_, smx_int_, smx_mbx_, or smx_agent_'
+            );
         }
 
         $isCompatible = $actual === $expected
+            || $isIntegrationKey
             || ($expected === ApiKeySurface::Sending && ($isMailboxKey || $isAgentToken))
             || ($expected === ApiKeySurface::Mailbox && $actual === ApiKeySurface::Mailbox);
 

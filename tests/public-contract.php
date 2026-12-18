@@ -36,6 +36,12 @@ $expect(
     Auth::assertApiKeySurface('smx_agent_example', ApiKeySurface::Sending) === ApiKeySurface::Mailbox,
     'Agent sending keys remain compatible'
 );
+foreach ([ApiKeySurface::Root, ApiKeySurface::Mailbox, ApiKeySurface::Sending] as $surface) {
+    $expect(
+        Auth::assertApiKeySurface('smx_int_example', $surface) === ApiKeySurface::Root,
+        'smx_int_ keys are accepted on the ' . $surface->value . ' surface'
+    );
+}
 
 $history = [];
 $stack = HandlerStack::create(new MockHandler([new Response(200)]));
@@ -60,7 +66,7 @@ try {
     throw new RuntimeException('Invalid API keys must be rejected');
 } catch (InvalidArgumentException $error) {
     $expect(
-        $error->getMessage() === 'Qubrics API keys must start with smx_root_, smx_mbx_, or smx_agent_',
+        $error->getMessage() === 'Qubrics API keys must start with smx_root_, smx_int_, smx_mbx_, or smx_agent_',
         'Invalid key message uses Qubrics'
     );
 }
