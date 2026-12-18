@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- Accept `smx_int_` API keys on Management, Mailbox and Sending clients.
+
+### Fixes
+
+- Return `supplier_rate_limited` errors without retrying on the same key.
+
 ## 3.0.0 (2026-11-06)
 
 ### Qubrics rename
